@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!-- Основные SEO мета-теги -->
+    <title>KomTools — пакетный экспорт разверток в DXF/DWG и заполнение штампов для КОМПАС-3D</title>
+    <meta name="description" content="Бесплатная утилита KomTools для КОМПАС-3D (v19+): автоматическая выгрузка разверток листовых деталей и сборок в DXF и DWG для ЧПУ, очистка контуров, заполнение основной надписи ЕСКД и СПДС.">
+    <meta name="keywords" content="KomTools, КОМПАС-3D, развертки DXF, экспорт DXF DWG, раскрой листового металла, заполнение штампа ЕСКД СПДС, автоматизация КОМПАС, макросы КОМПАС-3D">
+    <meta name="robots" content="index, follow">
+
+    <!-- Open Graph для превью в Telegram, VK и мессенджерах -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="KomTools — утилита автоматизации для КОМПАС-3D">
+    <meta property="og:description" content="Пакетная выгрузка разверток в DXF/DWG из сборок и деталей с очисткой контуров под ЧПУ, а также автозаполнение штампов ЕСКД и СПДС.">
+    <meta property="og:url" content="https://nikolay-software-engineer.github.io/KomToolsReleases/">
+
+    <!-- Микроразметка Schema.org для поисковиков (SoftwareApplication) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "KomTools",
+      "operatingSystem": "Windows 10, Windows 11 (x64)",
+      "applicationCategory": "DesignApplication",
+      "description": "Автономное десктопное приложение для КОМПАС-3D v19+: пакетный экспорт развёрток листового металла в DXF/DWG с очисткой контуров и автоматическое заполнение основных надписей ЕСКД/СПДС.",
+      "softwareVersion": "0.1.0",
+      "author": {
+        "@type": "Person",
+        "name": "Николай Инженер"
+      },
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "RUB"
+      }
+    }
+    </script>
+
+    <style>
+        :root {
+            --bg: #0f172a;
+            --surface: #1e293b;
+            --border: #334155;
+            --text: #f8fafc;
+            --text-muted: #94a3b8;
+            --primary: #3b82f6;
+            --primary-hover: #2563eb;
+            --accent: #f97316;
+            --accent-hover: #ea580c;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        header {
+            padding: 60px 0 40px;
+            text-align: center;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .badge {
+            display: inline-block;
+            background: rgba(59, 130, 246, 0.15);
+            color: #60a5fa;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            line-height: 1.2;
+            margin-bottom: 16px;
+            letter-spacing: -0.02em;
+        }
+
+        .subtitle {
+            font-size: 1.15rem;
+            color: var(--text-muted);
+            max-width: 720px;
+            margin: 0 auto 32px;
+        }
+
+        .actions {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        .btn:active {
+            transform: translateY(1px);
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn-accent {
+            background-color: var(--accent);
+            color: #fff;
+        }
+
+        .btn-accent:hover {
+            background-color: var(--accent-hover);
+        }
+
+        section {
+            padding: 48px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        h2 {
+            font-size: 1.75rem;
+            margin-bottom: 24px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+        }
+
+        .card h3 {
+            font-size: 1.2rem;
+            margin-bottom: 12px;
+            color: #fff;
+        }
+
+        .card ul {
+            list-style: none;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        .card li {
+            margin-bottom: 8px;
+            padding-left: 18px;
+            position: relative;
+        }
+
+        .card li::before {
+            content: "•";
+            color: var(--primary);
+            font-weight: bold;
+            position: absolute;
+            left: 0;
+        }
+
+        .specs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 24px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+        }
+
+        .spec-item {
+            flex: 1 1 200px;
+        }
+
+        .spec-label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 4px;
+        }
+
+        .spec-value {
+            font-size: 1.05rem;
+            font-weight: 600;
+        }
+
+        footer {
+            padding: 32px 0;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        footer a {
+            color: #60a5fa;
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 600px) {
+            h1 { font-size: 1.9rem; }
+            .btn { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="container">
+            <div class="badge">Для КОМПАС-3D v19+ • Windows x64</div>
+            <h1>KomTools — автоматизация рутины в КОМПАС-3D</h1>
+            <p class="subtitle">
+                Автономная утилита для инженеров-конструкторов: пакетная выгрузка развёрток листовых деталей и сборок в DXF и DWG для ЧПУ, очистка контуров и автоматическое заполнение штампов ЕСКД и СПДС.
+            </p>
+            <div class="actions">
+                <a href="https://github.com/nikolay-software-engineer/KomToolsReleases" class="btn btn-primary" target="_blank" rel="noopener">
+                    Скачать на GitHub (Releases)
+                </a>
+                <!-- ЗАМЕНИТЕ ССЫЛКУ НИЖЕ НА ВАШ ПРОФИЛЬ BOOSTY -->
+                <a href="https://boosty.to/nikolay_eng_soft" class="btn btn-accent" target="_blank" rel="noopener">
+                    Страница проекта на Boosty
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <section>
+            <h2>Основные модули утилиты</h2>
+            <div class="grid">
+                <div class="card">
+                    <h3>Экспорт развёрток в DXF и DWG</h3>
+                    <ul>
+                        <li>Пакетная выгрузка из сборок (.a3d), деталей (.m3d) и папок (Drag-and-Drop).</li>
+                        <li>Поддержка обечаек, плоских деталей выдавливанием, рифлёного листа (ГОСТ 8568-77) и ПВЛ.</li>
+                        <li>Группировка исполнений по базовому обозначению и подсчёт количества.</li>
+                        <li>Очистка контуров под лазер/плазму: удаление резьбовых, мелких отверстий (d/s) и фасок.</li>
+                        <li>Контроль толщины 3D-модели и выгрузка ведомости раскроя в Excel (.xlsx) или TXT.</li>
+                    </ul>
+                </div>
+
+                <div class="card">
+                    <h3>Заполнение штампов (StampFiller)</h3>
+                    <ul>
+                        <li>Работа с чертежами (.cdw), спецификациями (.spw) и текстовыми документами (.kdw).</li>
+                        <li>Поддержка стандартов оформления ЕСКД и СПДС.</li>
+                        <li>Пакетная обработка комплекта документации по папке или списку файлов.</li>
+                        <li>Автоподбор коэффициента сжатия текста (WidthFactor) и даты по ГОСТ 2.104.</li>
+                        <li>Пресеты под разные проекты, словари фамилий и переносимый файл настроек.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <h2>Системные требования и доступ</h2>
+            <div class="specs">
+                <div class="spec-item">
+                    <div class="spec-label">Операционная система</div>
+                    <div class="spec-value">Windows 10 / 11 (64-bit)</div>
+                </div>
+                <div class="spec-item">
+                    <div class="spec-label">Версия САПР</div>
+                    <div class="spec-value">КОМПАС-3D v19 и выше</div>
+                </div>
+                <div class="spec-item">
+                    <div class="spec-label">Условия использования</div>
+                    <div class="spec-value">Бесплатное демо + подписка на Boosty</div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>KomTools — стороннее дополнение для КОМПАС-3D • Автор: Николай Инженер</p>
+            <p style="margin-top: 8px;">
+                <a href="https://github.com" target="_blank" rel="noopener">Репозиторий на GitHub</a> • 
+                <a href="https://boosty.to" target="_blank" rel="noopener">Страница на Boosty</a>
+            </p>
+        </div>
+    </footer>
+
+</body>
+</html>
